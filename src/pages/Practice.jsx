@@ -2,7 +2,13 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import { projects } from "../data/mockData";
-import { FaGithub, FaLock, FaUnlock, FaClock, FaCoins } from "react-icons/fa";
+import {
+  FaLock,
+  FaUnlock,
+  FaClock,
+  FaCoins,
+  FaCheckCircle,
+} from "react-icons/fa";
 
 function Practice() {
   const navigate = useNavigate();
@@ -58,7 +64,7 @@ function Practice() {
     <div className="min-h-screen bg-gradient-to-br from-[#141d2b] via-[#1a1f2e] to-[#141d2b] text-white p-6">
       <div className="max-w-7xl mx-auto">
         <div className="flex items-center justify-between mb-8">
-          <h1 className="text-4xl font-bold text-[#9fef00]">Practice</h1>
+          <h1 className="text-4xl font-bold text-[#9fef00]">Projects</h1>
           <div className="flex items-center space-x-4">
             <input
               type="text"
@@ -83,6 +89,7 @@ function Practice() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredProjects.map((project) => {
             const isUnlocked = user.unlockedProjects.includes(project.id);
+            const isCompleted = user.completedProjects?.includes(project.id);
             const canAfford = user.coins >= project.coinsRequired;
 
             return (
@@ -107,9 +114,12 @@ function Practice() {
                       {project.difficulty}
                     </span>
                   </div>
-                  {!isUnlocked && <FaLock className="text-gray-500 text-2xl" />}
-                  {isUnlocked && (
+                  {isCompleted ? (
+                    <FaCheckCircle className="text-green-400 text-2xl" />
+                  ) : isUnlocked ? (
                     <FaUnlock className="text-[#9fef00] text-2xl" />
+                  ) : (
+                    <FaLock className="text-gray-500 text-2xl" />
                   )}
                 </div>
 
@@ -144,27 +154,28 @@ function Practice() {
                       <span>{project.coinsRequired} coins</span>
                     </div>
                   )}
+                  {isUnlocked && !isCompleted && (
+                    <div className="flex items-center space-x-1 text-green-400">
+                      <FaCoins />
+                      <span>Earn {project.rewardCoins} coins</span>
+                    </div>
+                  )}
+                  {isCompleted && (
+                    <div className="flex items-center space-x-1 text-green-400">
+                      <FaCheckCircle />
+                      <span>Completed</span>
+                    </div>
+                  )}
                 </div>
 
                 <div className="space-y-2">
                   {isUnlocked ? (
-                    <>
-                      <button
-                        onClick={() =>
-                          window.open(project.githubRepo, "_blank")
-                        }
-                        className="w-full bg-[#0f1419] hover:bg-[#1a2332] border border-[#2a3441] hover:border-[#9fef00] text-white px-4 py-2 rounded-lg transition-colors flex items-center justify-center space-x-2"
-                      >
-                        <FaGithub />
-                        <span>Fork Repo</span>
-                      </button>
-                      <button
-                        onClick={() => handleStartProject(project.id)}
-                        className="w-full bg-[#9fef00] hover:bg-[#7fcf00] text-[#141d2b] font-bold px-4 py-2 rounded-lg transition-colors"
-                      >
-                        Start Project
-                      </button>
-                    </>
+                    <button
+                      onClick={() => handleStartProject(project.id)}
+                      className="w-full bg-[#9fef00] hover:bg-[#7fcf00] text-[#141d2b] font-bold px-4 py-2 rounded-lg transition-colors"
+                    >
+                      Start Project
+                    </button>
                   ) : (
                     <button
                       onClick={() =>

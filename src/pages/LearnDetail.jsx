@@ -2,13 +2,8 @@ import React from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import { challenges } from "../data/mockData";
-import {
-  FaGithub,
-  FaCoins,
-  FaClock,
-  FaCheckCircle,
-  FaArrowLeft,
-} from "react-icons/fa";
+import { FaCoins, FaClock, FaCheckCircle, FaArrowLeft } from "react-icons/fa";
+import RepositorySetup from "../components/RepositorySetup";
 
 function LearnDetail() {
   const { id } = useParams();
@@ -25,7 +20,7 @@ function LearnDetail() {
             onClick={() => navigate("/learn")}
             className="bg-[#9fef00] text-[#141d2b] px-6 py-2 rounded-lg font-bold hover:bg-[#7fcf00] transition-colors"
           >
-            Back to Learn
+            Back to Practice
           </button>
         </div>
       </div>
@@ -54,7 +49,7 @@ function LearnDetail() {
           className="flex items-center space-x-2 text-gray-400 hover:text-[#9fef00] mb-6 transition-colors"
         >
           <FaArrowLeft />
-          <span>Back to Challenges</span>
+          <span>Back to Practice</span>
         </button>
 
         <div className="bg-[#1a2332] rounded-lg p-8 border border-[#2a3441] shadow-xl mb-6">
@@ -111,8 +106,7 @@ function LearnDetail() {
             <h2 className="text-2xl font-bold mb-3 text-white">Instructions</h2>
             <div className="bg-[#0f1419] rounded-lg p-4 border border-[#2a3441]">
               <ol className="list-decimal list-inside space-y-2 text-gray-300">
-                <li>Fork the GitHub repository using the button below</li>
-                <li>Clone the repository to your local machine</li>
+                <li>Clone the repository using the commands below</li>
                 <li>Read the README.md file for detailed instructions</li>
                 <li>Identify and fix the bug(s) in the codebase</li>
                 <li>Test your solution thoroughly</li>
@@ -123,20 +117,19 @@ function LearnDetail() {
             </div>
           </div>
 
-          <div className="flex items-center space-x-4">
-            <a
-              href={challenge.githubRepo}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center space-x-2 bg-[#0f1419] hover:bg-[#1a2332] border border-[#2a3441] hover:border-[#9fef00] text-white px-6 py-3 rounded-lg transition-colors"
-            >
-              <FaGithub className="text-xl" />
-              <span>Fork Repository</span>
-            </a>
+          {/* Repository Setup */}
+          <RepositorySetup
+            repoUrl={challenge.githubRepo}
+            repoName={`fullstacklab-${challenge.title
+              .toLowerCase()
+              .replace(/\s+/g, "-")}`}
+          />
+
+          <div className="flex items-center justify-end">
             <button
               onClick={handleComplete}
               disabled={isCompleted}
-              className={`flex-1 px-6 py-3 rounded-lg font-bold transition-colors ${
+              className={`px-6 py-3 rounded-lg font-bold transition-colors ${
                 isCompleted
                   ? "bg-gray-600 text-gray-400 cursor-not-allowed"
                   : "bg-[#9fef00] hover:bg-[#7fcf00] text-[#141d2b]"

@@ -2,13 +2,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import { challenges } from "../data/mockData";
-import {
-  FaGithub,
-  FaLock,
-  FaCheckCircle,
-  FaClock,
-  FaCoins,
-} from "react-icons/fa";
+import { FaLock, FaCheckCircle, FaClock, FaCoins } from "react-icons/fa";
 
 function Learn() {
   const navigate = useNavigate();
@@ -61,7 +55,7 @@ function Learn() {
     <div className="min-h-screen bg-gradient-to-br from-[#141d2b] via-[#1a1f2e] to-[#141d2b] text-white p-6">
       <div className="max-w-7xl mx-auto">
         <div className="flex items-center justify-between mb-8">
-          <h1 className="text-4xl font-bold text-[#9fef00]">Learn</h1>
+          <h1 className="text-4xl font-bold text-[#9fef00]">Practice</h1>
           <div className="flex items-center space-x-4">
             <input
               type="text"
@@ -139,21 +133,9 @@ function Learn() {
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
-                        window.open(challenge.githubRepo, "_blank");
-                      }}
-                      className="flex-1 bg-[#0f1419] hover:bg-[#1a2332] border border-[#2a3441] hover:border-[#9fef00] text-white px-4 py-2 rounded-lg transition-colors flex items-center justify-center space-x-2"
-                    >
-                      <FaGithub />
-                      <span>Fork Repo</span>
-                    </button>
-                  )}
-                  {!isLocked && (
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
                         handleStartChallenge(challenge.id);
                       }}
-                      className="flex-1 bg-[#9fef00] hover:bg-[#7fcf00] text-[#141d2b] font-bold px-4 py-2 rounded-lg transition-colors"
+                      className="w-full bg-[#9fef00] hover:bg-[#7fcf00] text-[#141d2b] font-bold px-4 py-2 rounded-lg transition-colors"
                     >
                       {isCompleted ? "Review" : "Start"}
                     </button>

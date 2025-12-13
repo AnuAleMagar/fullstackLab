@@ -22,13 +22,6 @@ function Navbar() {
               <FaBars className="text-xl" />
             </button>
 
-            {/* Logo */}
-            <Link to="/" className="flex items-center">
-              <span className="text-xl font-semibold text-[#9fef00]">
-                expertHub
-              </span>
-            </Link>
-
             {/* Coin Counter */}
             <div className="ml-auto flex items-center space-x-4">
               <div className="flex items-center space-x-2 bg-[#1a2332] px-4 py-2 rounded-lg border border-[#2a3441]">

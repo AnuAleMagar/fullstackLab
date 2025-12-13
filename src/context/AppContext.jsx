@@ -17,7 +17,7 @@ export const useApp = () => {
 export const AppProvider = ({ children }) => {
   // Load from localStorage or use defaults
   const [user, setUser] = useState(() => {
-    const saved = localStorage.getItem("expertHub_user");
+    const saved = localStorage.getItem("fullStackLab_user");
     return saved
       ? JSON.parse(saved)
       : {
@@ -37,6 +37,7 @@ export const AppProvider = ({ children }) => {
           country: "US",
           completedChallenges: [1, 2, 3],
           unlockedProjects: [],
+          completedProjects: [],
           transactions: [
             {
               id: 1,
@@ -93,7 +94,7 @@ export const AppProvider = ({ children }) => {
 
   // Save to localStorage whenever user changes
   useEffect(() => {
-    localStorage.setItem("expertHub_user", JSON.stringify(user));
+    localStorage.setItem("fullStackLab_user", JSON.stringify(user));
     setCoins(user.coins);
   }, [user]);
 
@@ -217,6 +218,62 @@ export const AppProvider = ({ children }) => {
     return false;
   };
 
+  const completeProject = (projectId) => {
+    if (user.completedProjects.includes(projectId)) return;
+
+    const project = allProjects.find((p) => p.id === projectId);
+    if (!project) return;
+    if (!user.unlockedProjects.includes(projectId)) return;
+
+    const reward = project.rewardCoins || project.coinsRequired * 1.5;
+    const xpGain =
+      project.difficulty === "Easy"
+        ? 100
+        : project.difficulty === "Medium"
+        ? 200
+        : 300;
+    const newXP = user.xp + xpGain;
+    const newLevel = newXP >= user.xpToNext ? user.level + 1 : user.level;
+    const newXPToNext = newLevel > user.level ? newLevel * 500 : user.xpToNext;
+
+    // Update streak
+    const today = new Date().toISOString().split("T")[0];
+    const yesterday = new Date(Date.now() - 86400000)
+      .toISOString()
+      .split("T")[0];
+    const lastActivity = user.activityHistory[0]?.date;
+    let newStreak = user.streak;
+
+    if (lastActivity === today) {
+      // Already completed today
+    } else if (lastActivity === yesterday) {
+      newStreak = user.streak + 1;
+    } else {
+      newStreak = 1;
+    }
+
+    const newBestStreak =
+      newStreak > user.bestStreak ? newStreak : user.bestStreak;
+
+    setUser((prev) => ({
+      ...prev,
+      completedProjects: [...prev.completedProjects, projectId],
+      totalChallenges: prev.totalChallenges + 1,
+      xp: newXP,
+      level: newLevel,
+      xpToNext: newXPToNext,
+      streak: newStreak,
+      bestStreak: newBestStreak,
+      activityHistory: [
+        { date: today, completed: true },
+        ...prev.activityHistory.filter((a) => a.date !== today),
+      ],
+    }));
+
+    // Add coins and create transaction
+    addCoins(reward, `Completed Project: ${project.title}`);
+  };
+
   const updateUserProfile = (updates) => {
     setUser((prev) => ({ ...prev, ...updates }));
   };
@@ -229,6 +286,7 @@ export const AppProvider = ({ children }) => {
     spendCoins,
     completeChallenge,
     unlockProject,
+    completeProject,
     updateUserProfile,
   };
 
